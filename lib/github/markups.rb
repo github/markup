@@ -44,7 +44,18 @@ GitHub::Markup.markup(::GitHub::Markups::MARKUP_ASCIIDOC, :asciidoctor, /adoc|as
     attributes['outfilesuffix'] = '.adoc'
   end
   Asciidoctor::Compliance.unique_id_start_index = 1
-  Asciidoctor.convert(content, :safe => :secure, :attributes => attributes)
+  extensions = Asciidoctor::Extensions.create do
+    # Render [mermaid] listing and literal blocks as source blocks, i.e. <pre lang="mermaid"><code>...</code></pre>
+    block :mermaid do
+      on_context :listing, :literal
+      parse_content_as :raw
+      process do |parent, reader, attrs|
+        attrs = attrs.merge('style' => 'source', 'language' => 'mermaid')
+        create_listing_block parent, reader.lines, attrs
+      end
+    end
+  end
+  Asciidoctor.convert(content, :safe => :secure, :attributes => attributes, :extension_registry => extensions)
 end
 
 GitHub::Markup.command(
