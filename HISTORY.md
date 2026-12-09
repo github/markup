@@ -1,4 +1,10 @@
-## 6.1.1 (unreleased)
+## 6.2.0 (unreleased)
+
+### Features
+
+* Render AsciiDoc `[mermaid]` blocks as Mermaid diagrams [#2127](https://github.com/github/markup/pull/2127).
+
+## 6.1.1 - 2026-10-19
 
 ### Bug Fixes
 
