@@ -1,6 +1,6 @@
 module GitHub
   module Markup
-    VERSION = '6.1.1'
+    VERSION = '6.2.0'
     Version = VERSION
   end
 end
