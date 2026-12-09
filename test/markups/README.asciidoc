@@ -19,6 +19,13 @@ NOTE: Here is some source code.
 puts "Hello, World!"
 ```
 
+[mermaid]
+----
+graph TD
+  A[Start] --> B{Is it?}
+  B -->|Yes| C[OK]
+----
+
 * [ ] todo
 * [x] done
 
