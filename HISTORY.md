@@ -2,7 +2,11 @@
 
 ### Features
 
-* Render AsciiDoc `[mermaid]` blocks as Mermaid diagrams [#2127](https://github.com/github/markup/pull/2127).
+* Convert AsciiDoc `[mermaid]` listing and literal blocks to Mermaid source blocks (`<pre lang="mermaid">`) for downstream diagram rendering [#2127](https://github.com/github/markup/pull/2127).
+
+### Development
+
+* Update the locked versions of `concurrent-ruby`, `json`, and `nokogiri` to address dependency security alerts [#2121](https://github.com/github/markup/pull/2121).
 
 ## 6.1.1 - 2026-10-19
 
