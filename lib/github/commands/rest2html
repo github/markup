@@ -163,18 +163,19 @@ SETTINGS = {
     'auto_id_prefix': 'id',
 }
 
-default_highlight_language = None
+
+class highlight_language(nodes.Invisible, nodes.Element):
+    """Mark where the default language changes in the document."""
+
 
 class HighlightDirective(Directive):
     required_arguments = 1
     optional_arguments = 1
     option_spec = {}
+
     def run(self):
-        """Track the default syntax highlighting language
-        """
-        global default_highlight_language
-        default_highlight_language = self.arguments[0]
-        return []
+        return [highlight_language(language=self.arguments[0])]
+
 
 class DoctestDirective(CodeBlock):
     """Render Sphinx 'doctest:: [group]' blocks as 'code:: python'
@@ -188,6 +189,11 @@ class DoctestDirective(CodeBlock):
 
 
 class GitHubHTMLTranslator(HTMLTranslator):
+    default_highlight_language = None
+
+    def visit_highlight_language(self, node):
+        self.default_highlight_language = node['language']
+        raise nodes.SkipNode
 
     # removes the <div class="document"> tag wrapped around docs
     # see also: http://bit.ly/1exfq2h (warning! sourceforge link.)
@@ -213,8 +219,8 @@ class GitHubHTMLTranslator(HTMLTranslator):
             language = classes[1]
             del classes[:]
             self.body.append(self.starttag(node, 'pre', lang=language))
-        elif default_highlight_language is not None:
-            self.body.append(self.starttag(node, 'pre', lang=default_highlight_language))
+        elif self.default_highlight_language is not None:
+            self.body.append(self.starttag(node, 'pre', lang=self.default_highlight_language))
         else:
             self.body.append(self.starttag(node, 'pre'))
 
