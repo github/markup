@@ -39,6 +39,8 @@ The UTF-8 quote character in this table used to cause python to go boom. Now doc
 
 	A block of code
 
+.. highlight:: bash
+
 .. code:: python
 
 	python.code('hooray')
@@ -48,6 +50,16 @@ The UTF-8 quote character in this table used to cause python to go boom. Now doc
 	:made-up-option: An ignored made up option
 
 	python.code('hello world')
+
+::
+
+	echo hello
+
+.. highlight:: ruby
+
+::
+
+	puts 'hello'
 
 .. doctest:: ignored
 
