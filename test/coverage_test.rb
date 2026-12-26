@@ -20,6 +20,9 @@ require_relative 'test_helper'
 require 'github-markup'
 require 'github/markup'
 require 'minitest/autorun'
+require 'tmpdir'
+require 'fileutils'
+require 'open3'
 
 class CoverageTest < Minitest::Test
   include ConstantStubbing
@@ -236,6 +239,18 @@ class CoverageTest < Minitest::Test
       /covfail/, ['Text'], 'test/fixtures/fail.sh', 'covfail'
     )
     assert_raises(GitHub::Markup::CommandError) { impl.render('README.covfail', 'payload') }
+  end
+
+  def test_bundled_command_runs_from_a_path_containing_spaces
+    Dir.mktmpdir do |tmp|
+      dir = File.join(tmp, "markup with spaces")
+      FileUtils.mkdir(dir)
+      FileUtils.cp_r(File.expand_path("../lib", __dir__), dir)
+      script = '$LOAD_PATH.unshift(ARGV[0]); require "github/markup"; print GitHub::Markup.render("README.pod", "=head1 NAME\n\nhello\n")'
+      stdout, stderr, status = Open3.capture3(RbConfig.ruby, "-e", script, File.join(dir, "lib"))
+      assert status.success?, stderr
+      assert_includes stdout, "<p>hello</p>"
+    end
   end
 
   # --- commonmarker proc legacy option/extension mapping -----------------

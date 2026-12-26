@@ -71,7 +71,7 @@ module GitHub
 
     def command(symbol, command, regexp, languages, name, &block)
       if File.exist?(file = File.dirname(__FILE__) + "/commands/#{command}")
-        command = file
+        command = Shellwords.escape(file)
       end
 
       impl = CommandImplementation.new(regexp, languages, command, name, &block)
