@@ -124,6 +124,25 @@ message
     assert_equal content.encoding.name, GitHub::Markup.render('Foo.rst', content).encoding.name
   end
 
+  def test_rst_scales_svg_image_dimensions
+    markup = <<~RST
+      .. image:: benchmark.svg
+         :width: 550
+         :height: 440
+         :scale: 60%
+
+      .. image:: hidden.SVG
+         :width: 25%
+         :scale: 0%
+    RST
+    document = Nokogiri::HTML.fragment(GitHub::Markup.render('README.rst', markup))
+    scaled = document.at_css('img[src="benchmark.svg"]')
+    assert_equal '330', scaled['width']
+    assert_equal '264', scaled['height']
+    assert_nil scaled['scale']
+    assert_equal '0%', document.at_css('img[src="hidden.SVG"]')['width']
+  end
+
   def test_commonmarker_options
     assert_equal "<p>hello <!-- raw HTML omitted --> world</p>\n", GitHub::Markup.render("test.md", "hello <bad> world")
     assert_equal "<p>hello <bad> world</p>\n", GitHub::Markup.render("test.md", "hello <bad> world", options: {commonmarker_opts: [:UNSAFE]})

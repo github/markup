@@ -29,6 +29,8 @@ __version__ = "0.1"
 
 import sys
 import os
+import re
+from decimal import Decimal
 
 # This fixes docutils failing with unicode parameters to CSV-Table. The -S
 # switch and the following 3 lines can be removed after upgrading to python 3.
@@ -247,11 +249,19 @@ class GitHubHTMLTranslator(HTMLTranslator):
             atts = {}
             for attribute, value in node.attributes.items():
                 # we have no time for empty values
-                if value:
+                if value and attribute != 'scale':
                     if attribute == "uri":
                         atts['src'] = value
                     else:
                         atts[attribute] = value
+
+            scale = node.get('scale')
+            if scale is not None:
+                for dimension in ('width', 'height'):
+                    if dimension in atts:
+                        value, unit = re.match(r'([0-9.]+(?:e[+-]?\d+)?)(.*)\Z', atts[dimension]).groups()
+                        scaled = Decimal(value) * scale / 100
+                        atts[dimension] = '{:f}{}'.format(scaled.normalize(), unit)
 
             # toss off `object` tag
             self.body.pop()
